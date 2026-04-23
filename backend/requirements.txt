@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+httpx
+python-dotenv
+anthropic
+gnews
+feedparser
+sqlalchemy
+psycopg2-binary

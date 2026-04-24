@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from datetime import datetime
 from models.schemas import Event, LocationReport
 from services.news_collector import fetch_news
@@ -9,16 +9,16 @@ from services.ai_engine import generate_summary
 router = APIRouter()
 
 CITY_COORDS = {
-    "dubai": (25.2048, 55.2708, "UAE"),
-    "tokyo": (35.6762, 139.6503, "Japan"),
-    "paris": (48.8566, 2.3522, "France"),
-    "new york": (40.7128, -74.0060, "USA"),
-    "london": (51.5074, -0.1278, "UK"),
-    "bangkok": (13.7563, 100.5018, "Thailand"),
-    "sydney": (-33.8688, 151.2093, "Australia"),
-    "toronto": (43.6532, -79.3832, "Canada"),
-    "berlin": (52.5200, 13.4050, "Germany"),
-    "singapore": (1.3521, 103.8198, "Singapore"),
+    "dubai":    (25.2048,   55.2708,  "UAE"),
+    "tokyo":    (35.6762,  139.6503,  "Japan"),
+    "paris":    (48.8566,    2.3522,  "France"),
+    "new york": (40.7128,  -74.0060,  "USA"),
+    "london":   (51.5074,   -0.1278,  "UK"),
+    "bangkok":  (13.7563,  100.5018,  "Thailand"),
+    "sydney":  (-33.8688,  151.2093,  "Australia"),
+    "toronto":  (43.6532,  -79.3832,  "Canada"),
+    "berlin":   (52.5200,   13.4050,  "Germany"),
+    "singapore": (1.3521,  103.8198,  "Singapore"),
 }
 
 
@@ -31,7 +31,7 @@ def _get_coords(city: str) -> tuple:
 
 
 @router.get("/{city}", response_model=LocationReport)
-async def get_location_report(city: str):
+async def get_location_report(city: str, lang: str = Query("en")):
     try:
         raw_news = await fetch_news(city)
     except Exception as e:
@@ -52,13 +52,13 @@ async def get_location_report(city: str):
         ))
 
     score_result = calculate_score(events)
-    summary = await generate_summary(city, events)
+    summary = await generate_summary(city, events, lang=lang)
 
     lat, lng, country = _get_coords(city)
 
-    high_count = sum(1 for e in events if e.risk_level == "high")
+    high_count   = sum(1 for e in events if e.risk_level == "high")
     medium_count = sum(1 for e in events if e.risk_level == "medium")
-    low_count = sum(1 for e in events if e.risk_level == "low")
+    low_count    = sum(1 for e in events if e.risk_level == "low")
 
     return LocationReport(
         city=city.title(),

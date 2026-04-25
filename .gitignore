@@ -4,3 +4,4 @@ frontend/.next/
 backend/venv/
 frontend/node_modules/
 frontend/.next/
+backend/.env
